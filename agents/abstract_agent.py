@@ -1,19 +1,19 @@
+from typing import Optional
+
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from langchain_core.language_models import BaseChatModel
 from common.schemas import AgentState
-
-from langchain_core.prompts import PromptTemplate
+from langchain.messages import SystemMessage
 
 
 class AbstractAgent(ABC):
     def __init__(self, model: BaseChatModel, **kwargs):
-        self._agent = None
+        self._llm = None
         raise NotImplementedError()
 
     @property
     @abstractmethod
-    def prompt(self) -> str | PromptTemplate:
+    def prompt(self) -> SystemMessage:
         """
         The prompt of the agent
 
@@ -22,6 +22,6 @@ class AbstractAgent(ABC):
         raise NotImplementedError()
 
     @abstractmethod
-    def act(self, state: AgentState, **kwargs):
+    def act(self, state: Optional[AgentState] = None, **kwargs) -> any:
         """The action of the agent"""
         raise NotImplementedError()

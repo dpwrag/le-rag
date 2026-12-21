@@ -8,11 +8,14 @@ it. Then, the agent filter only candidate items that has the alignment
 score above the predefined threshold.
 """
 
-from langchain_core.prompts import PromptTemplate
-from langsmith import traceable
-from .abstract_agent import AbstractAgent
 import logging
+
+from langchain.messages import HumanMessage, SystemMessage
+from langsmith import traceable
+
 from common.schemas import SelectedMenuList
+
+from .abstract_agent import AbstractAgent
 
 logger = logging.getLogger(__name__)
 
@@ -26,31 +29,26 @@ class NLIAgent(AbstractAgent):
 
     @property
     def prompt(self):
-        return PromptTemplate.from_template(
-            "You are a helpful assistant who is an expert in food and culinary recommendations.\n\n"
-            "Your job is to evaluate menu items retrieved by by your assistant freind"
-            "Your job is to rate those menu from the scores of {min_score} to {max_score}. "
-            "Use your artificial brain to rate it."
-            "Select only items that has scored greater or equal to {threshold}"
-            "Provide score,"
-            "Also provide justification of why you selected it.\n\n"
-            "User's context: {context}"
-            "Retrieved menu items: {menu_list}"
+        return SystemMessage(
+            "You are a helpful assistant who is an expert in food and culinary "
+            "recommendations.\n\n"
+            "Your job is to evaluate menu items retrieved by your assistant friend. "
+            f"Rate each item with a score from {self.__min_score} to {self.__max_score}. "
+            f"Select only items that score {self.__threshold} or higher. "
+            "For each selected item, provide its score and why you selected it."
         )
 
     @traceable(name="nli_ranker")
     def act(self, state, **kwargs):
-        chain = self.prompt | self._llm
+        messages = [
+            self.prompt,
+            HumanMessage(
+                f"User's context: {state.messages[-1].content}\n\n"
+                f"Retrieved menu items: {state.menu_list}"
+            ),
+        ]
 
-        result: SelectedMenuList = chain.invoke(
-            {
-                "min_score": self.__min_score,
-                "max_score": self.__max_score,
-                "threshold": self.__threshold,
-                "context": state.messages,  # latest user message
-                "menu_list": state.menu_list,
-            }
-        )
+        result: SelectedMenuList = self._llm.invoke(messages)
 
         logger.info(result)
 
