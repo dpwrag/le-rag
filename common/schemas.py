@@ -52,3 +52,4 @@ class AgentState(BaseModel):
         default_factory=list
     )
     response: str | None = Field(default=None)
+    user_understanding: str | None = Field(default=None)

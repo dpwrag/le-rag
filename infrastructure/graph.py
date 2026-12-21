@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from agents import NLIAgent, RetrieveContextAgent
+from agents import NLIAgent, RetrieveContextAgent, UserUnderstandingAgent
 from common.schemas import AgentState
 from infrastructure import get_qdrant_client
 from .model import create_model
@@ -42,13 +42,16 @@ def create_graph() -> CompiledStateGraph:
 
     retrieve_context_agent = RetrieveContextAgent(model, vector_store=vector_store)
     nli_agent = NLIAgent(model)
+    user_understanding_agent = UserUnderstandingAgent(model)
 
     graph = (
         StateGraph(AgentState)
         .add_node("retrieve_context", retrieve_context_agent.act)
         .add_node("nli_agent", nli_agent.act)
+        .add_node("user_understanding_agent", user_understanding_agent.act)
         .add_edge(START, "retrieve_context")
         .add_edge("retrieve_context", "nli_agent")
+        .add_edge("retrieve_context", "user_understanding_agent")
         .add_edge("nli_agent", END)
         .compile(checkpointer=InMemorySaver())
     )
