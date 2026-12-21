@@ -6,6 +6,12 @@ _client = QdrantClient(os.environ.get("QDRANT_URL", ":memory:"))
 
 
 def get_qdrant_client() -> QdrantClient:
+    """A simple "singleton" implementation to get Qdrant client based on URL
+    specified in .env file. If the client does not exist, initialise Qdrant using
+    in-memory storage.
+
+    :return: The Qdrant client.
+    """
     return _client
 
 
