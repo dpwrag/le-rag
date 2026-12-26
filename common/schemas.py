@@ -23,13 +23,6 @@ class QueryRequest(BaseModel):
     query: str
 
 
-class MessageContent(BaseModel):
-    """Message content in the response."""
-
-    role: str
-    content: str
-
-
 class QueryResponse(BaseModel):
     """Response model for query processing."""
 

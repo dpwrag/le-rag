@@ -2,22 +2,16 @@ import os
 from qdrant_client import QdrantClient, models
 
 
-_client = QdrantClient(os.environ.get("QDRANT_URL", ":memory:"))
-
-
-def get_qdrant_client() -> QdrantClient:
-    """A simple "singleton" implementation to get Qdrant client based on URL
-    specified in .env file. If the client does not exist, initialise Qdrant using
-    in-memory storage.
+def create_qdrant_client() -> QdrantClient:
+    """Create Qdrant client based on URL specified in .env file. If the env var
+    does not exist, initialise Qdrant using in-memory storage.
 
     :return: The Qdrant client.
     """
-    return _client
+    return QdrantClient(os.environ.get("QDRANT_URL", ":memory:"))
 
 
-def init_collection(
-    collection_name: str, vector_size: int, client: QdrantClient = get_qdrant_client()
-):
+def init_collection(collection_name: str, vector_size: int, client: QdrantClient):
     """Initialise the collection"""
     if client.collection_exists(collection_name):
         return

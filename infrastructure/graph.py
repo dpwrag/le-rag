@@ -13,7 +13,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from agents import NLIAgent, RetrieveContextAgent, UserUnderstandingAgent
 from common.schemas import AgentState
-from infrastructure import get_qdrant_client
+from infrastructure import create_qdrant_client
 from .model import create_model
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,7 @@ def create_graph() -> CompiledStateGraph:
 
     logger.info(f"Initialized model: {model_name}")
 
-    client = get_qdrant_client()
+    client = create_qdrant_client()
     encoder = FastEmbedEmbeddings()
     collection_name = "menu"
 

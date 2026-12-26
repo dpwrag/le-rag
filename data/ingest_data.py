@@ -5,7 +5,7 @@ Run with `uv run --env-file .env python -m data.ingest_data` at the root dir.
 """
 
 import pandas as pd
-from infrastructure import get_qdrant_client, init_collection
+from infrastructure import create_qdrant_client, init_collection
 from langchain_qdrant import QdrantVectorStore
 from langchain_core.documents import Document
 from typing import Callable, Tuple
@@ -50,7 +50,7 @@ def menu_page_content(row: dict) -> str:
 if __name__ == "__main__":
     df = pd.read_csv("data/restaurant_menu_preprocessed.csv")
     df = df.fillna("")
-    client = get_qdrant_client()
+    client = create_qdrant_client()
     encoder = FastEmbedEmbeddings()
     collection_name = "menu"
     init_collection(
