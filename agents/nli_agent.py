@@ -13,7 +13,7 @@ import logging
 from langchain.messages import HumanMessage, SystemMessage
 from langsmith import traceable
 
-from common.schemas import SelectedMenuList
+from common.schemas import SelectedMenu, SelectedMenuList
 
 from .abstract_agent import AbstractAgent
 
@@ -52,4 +52,4 @@ class NLIAgent(AbstractAgent):
 
         logger.info(result)
 
-        return {"selected_menu_list": result}
+        return {"selected_menu_list": result.menu_list}

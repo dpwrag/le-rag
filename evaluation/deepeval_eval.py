@@ -23,7 +23,7 @@ def serialize_selected_menu(selected_menu_list) -> str:
 
     outputs = []
 
-    for menu in selected_menu_list.menu_list:
+    for menu in selected_menu_list:
         outputs.append(
             f"""
 Menu: {menu.name}

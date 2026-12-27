@@ -7,10 +7,17 @@ from langchain_core.messages import HumanMessage
 from langsmith import traceable
 
 from infrastructure import create_graph
-from common.schemas import QueryRequest, QueryResponse, SelectedMenu
+from common.schemas import QueryRequest, QueryResponse
 
-logging.basicConfig(filename="example.log", encoding="utf-8", level=logging.INFO)
+logging.basicConfig(
+    filename="app.log",
+    encoding="utf-8",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(filename)s %(funcName)s %(message)s",
+    force=True,
+)
 logger = logging.getLogger(__name__)
+logging.getLogger("watchfiles.main").setLevel(logging.WARNING)
 
 # Global variable for graph
 graph = None
@@ -102,24 +109,12 @@ async def process_query(request: QueryRequest):
             f"Query processed successfully. Generated {len(serialized_messages)} messages"
         )
 
-        selected_menu = []
         selected_menu_list = final_state.get("selected_menu_list")
-        if selected_menu_list:
-            if hasattr(selected_menu_list, "menu_list"):
-                for menu_item in selected_menu_list.menu_list:
-                    selected_menu.append(
-                        SelectedMenu(
-                            name=menu_item.name,
-                            description=menu_item.description,
-                            score=menu_item.score,
-                            justification=menu_item.justification,
-                        )
-                    )
 
         return QueryResponse(
             query=request.query,
             messages=serialized_messages,
-            selected_menu=selected_menu,
+            selected_menu=selected_menu_list,
             chain_of_thought=final_state.get("chain_of_thought"),
             thread_id="session-1",
         )
@@ -127,9 +122,3 @@ async def process_query(request: QueryRequest):
     except Exception as e:
         logger.error(f"Error processing query: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Error processing query: {str(e)}")
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -14,6 +14,8 @@ class SelectedMenu(BaseModel):
 
 
 class SelectedMenuList(BaseModel):
+    """Use as a workaround for NLI Agent's structured output ONLY."""
+
     menu_list: list[SelectedMenu] = Field(description="A list of retrieved menus")
 
 
@@ -38,7 +40,7 @@ class AgentState(BaseModel):
     menu_list: list[Document] = Field(
         default_factory=list, description="Raw retrieved documents from vector store"
     )
-    selected_menu_list: SelectedMenuList | None = Field(
+    selected_menu_list: list[SelectedMenu] | None = Field(
         default=None, description="Filtered and scored menus from NLI agent"
     )
     chain_of_thought: Annotated[list[str], operator.add] | None = Field(
